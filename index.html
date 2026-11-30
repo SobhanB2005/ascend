@@ -74,9 +74,13 @@ input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px soli
 .wrow{display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap}
 .btn{min-height:46px;padding:10px 18px;border-radius:99px;border:1.5px solid var(--brand);background:var(--brand);color:#3d0f1b;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}
 .btn.gh{background:transparent;color:var(--brand)}
-.grid3{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:10px}
-.grid3 label{font-size:13px;color:var(--sub)}
-.grid3 input{margin-top:4px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.grid2 label{font-size:13px;color:var(--sub)}
+.grid2 input{margin-top:4px}
+.preview{display:none;margin-top:10px;max-width:100%;max-height:200px;border-radius:14px}
+.flog .k,.flog .pv{background:none;border:0;color:inherit;font:inherit;padding:4px 2px;cursor:pointer}
+.flog .pv{color:var(--sub);font-size:14px;white-space:nowrap}
+.btn:disabled{opacity:.5}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .chip{min-height:42px;padding:8px 14px;border-radius:99px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-align:left}
 .chip small{display:block;font-weight:500;color:var(--sub);font-size:12px}
@@ -164,24 +168,31 @@ input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px soli
 
   <section class="view" id="v-food">
     <div class="card">
-      <h2>Quick add</h2>
-      <p class="mut">Meals from your plan. One tap.</p>
-      <div class="chips" id="quick"></div>
-    </div>
-    <div class="card">
-      <h2>Add something else</h2>
-      <div class="grid3">
-        <label>What<input type="text" id="fN" placeholder="Döner box"></label>
-        <label>kcal<input type="number" id="fK" inputmode="numeric" placeholder="900"></label>
-        <label>Protein g<input type="number" id="fP" inputmode="numeric" placeholder="45"></label>
+      <h2>What did you eat?</h2>
+      <p class="mut">Type it, snap a photo, or both. Leave kcal empty and it gets estimated.</p>
+      <textarea id="fN" placeholder="e.g. döner box with garlic sauce, can of cola" style="margin-top:10px;min-height:70px"></textarea>
+      <img class="preview" id="fPrev" alt="Photo of your meal">
+      <div class="grid2">
+        <label>kcal (optional)<input type="number" id="fK" inputmode="numeric" placeholder="auto"></label>
+        <label>Protein g (optional)<input type="number" id="fP" inputmode="numeric" placeholder="auto"></label>
       </div>
-      <div class="wrow"><button class="btn" id="fAdd" type="button">Add to today</button></div>
-      <p class="mut" style="margin-top:8px">Not sure of the numbers? Ask Claude and type them in.</p>
+      <div class="wrow">
+        <label class="btn gh" for="fPhoto">📷 Photo</label>
+        <input type="file" id="fPhoto" accept="image/*" hidden>
+        <button class="btn" id="fAdd" type="button">Add to today</button>
+      </div>
     </div>
     <div class="card">
       <h2>Eaten today</h2>
+      <p class="mut">≈ means estimated. Tap a number to change it.</p>
       <ul class="flog" id="flog"></ul>
     </div>
+    <details class="card" id="aiCard">
+      <summary><h2>Estimate settings</h2><span class="cnt" id="aiState"></span></summary>
+      <p class="mut" style="margin-top:10px">Estimates need a free Google Gemini key. Get one at <b>aistudio.google.com</b> → Get API key → Create. Paste it here. It's saved on this phone only.</p>
+      <input type="text" id="aiKey" placeholder="Paste your key" autocomplete="off" autocapitalize="off" spellcheck="false" style="margin-top:10px">
+      <div class="wrow"><button class="btn" id="aiSave" type="button">Save key</button><button class="btn gh" id="aiClear" type="button">Remove</button></div>
+    </details>
   </section>
 
   <section class="view" id="v-notes">
@@ -243,7 +254,6 @@ const TIPS=[
   ['t5','Grooming','Shave chin and neck clean with your own shaver. Don\'t share it.'],
   ['t6','Hair','After shampoo, always conditioner for 2–3 min before your leave-in.']
 ];
-const QUICK=[['PB banana oats',840,32],['Yoghurt crunch bowl',800,22],['Egg & cheese toast',750,40],['Chicken rice bowl',950,50],['Tuna-mayo pasta',900,45],['Mince wraps',950,50],['Bulk bolognese',1050,55],['Kip shoarma pitas',900,50],['Ham & cheese toastie',750,40],['Kwark bowl',650,40],['Nuts + banana',290,7],['PB toast',300,10],['Milk + banana',250,9]];
 /* --------------------------------------------------- */
 const KEY='ascend-v2',R=66,C=2*Math.PI*R,NH=HABITS.length;
 const $=id=>document.getElementById(id);
@@ -302,13 +312,52 @@ $('cP').onclick=()=>bump('cigs',1);$('cM').onclick=()=>bump('cigs',-1);
 $('jP').onclick=()=>bump('joints',1);$('jM').onclick=()=>bump('joints',-1);
 
 /* food */
-$('quick').innerHTML=QUICK.map((q,i)=>`<button class="chip" type="button" data-q="${i}">${esc(q[0])}<small>${q[1]} kcal · ${q[2]} g</small></button>`).join('');
-function renderFood(){const x=peek(TODAY);
-  $('flog').innerHTML=x.food.length?x.food.map((f,i)=>`<li><span>${esc(f.n)}</span><span class="k">${num(f.k)} kcal</span><span class="p">${num(f.p)} g <button class="x" data-del="${i}" aria-label="Remove">×</button></span></li>`).join(''):'<li><span class="mut">Nothing logged yet today.</span></li>'}
-function addFood(n,k,p,el){day(TODAY).food.push({n:String(n).slice(0,80),k:Math.round(num(k)),p:Math.round(num(p)),t:new Date().toTimeString().slice(0,5)});save();renderFood();header();toast(`Added ${n}`);haptic();burst(el)}
-$('quick').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;const q=QUICK[b.dataset.q];addFood(q[0],q[1],q[2],b)});
-$('fAdd').onclick=()=>{const k=num($('fK').value,NaN);if(!Number.isFinite(k)||k<=0){toast('Fill in the kcal');return}addFood($('fN').value.trim()||'Meal',k,num($('fP').value),$('fAdd'));$('fN').value='';$('fK').value='';$('fP').value=''};
-$('flog').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;day(TODAY).food.splice(Number(b.dataset.del),1);save();renderFood();header()});
+const AIK='ascend-ai-key';
+let photo=null; /* base64 jpeg, used for the estimate only, never stored */
+const getKey=()=>{try{return localStorage.getItem(AIK)||''}catch(e){return ''}};
+function aiState(){$('aiState').textContent=getKey()?'on':'off'}
+$('aiSave').onclick=()=>{const k=$('aiKey').value.trim();if(!k)return;try{localStorage.setItem(AIK,k)}catch(e){}$('aiKey').value='';aiState();toast('Key saved');haptic()};
+$('aiClear').onclick=()=>{try{localStorage.removeItem(AIK)}catch(e){}aiState();toast('Key removed')};
+function renderFood(){const x=peek(TODAY);aiState();
+  $('flog').innerHTML=x.food.length?x.food.map((f,i)=>`<li><span>${esc(f.n)}</span><button class="k" type="button" data-ek="${i}">${f.e?'≈':''}${num(f.k)} kcal</button><span class="p"><button class="pv" type="button" data-ep="${i}">${f.e?'≈':''}${num(f.p)} g</button><button class="x" data-del="${i}" aria-label="Remove">×</button></span></li>`).join(''):'<li><span class="mut">Nothing logged yet today.</span></li>'}
+function addFood(n,k,p,est,el){day(TODAY).food.push({n:String(n).slice(0,80),k:Math.round(num(k)),p:Math.round(num(p)),e:!!est,t:new Date().toTimeString().slice(0,5)});save();renderFood();header();haptic();burst(el)}
+$('fPhoto').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+  try{const img=await createImageBitmap(f);const s=Math.min(1,1024/Math.max(img.width,img.height));const cv=document.createElement('canvas');cv.width=Math.round(img.width*s);cv.height=Math.round(img.height*s);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);const url=cv.toDataURL('image/jpeg',.82);photo=url.split(',')[1];$('fPrev').src=url;$('fPrev').style.display='block';toast('Photo added')}
+  catch(err){photo=null;toast('Could not read that photo')}});
+function prompt4(desc){return `Estimate the calories and protein of this meal, eaten by a 21-year-old man in the Netherlands who is bulking. Groceries usually come from Albert Heijn, Jumbo or Lidl. If portions are not given, assume normal Dutch portions for an adult man.${photo?' Use the photo.':''}
+Description: """${desc||'see photo'}"""
+Reply with ONLY JSON: {"name": short meal name (max 5 words), "kcal": number, "protein_g": number}`}
+async function estimate(desc){const key=getKey();if(!key)throw {msg:'nokey'};
+  let txt;
+  if(key.startsWith('sk-ant-')){
+    const content=[];if(photo)content.push({type:'image',source:{type:'base64',media_type:'image/jpeg',data:photo}});content.push({type:'text',text:prompt4(desc)});
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-haiku-5-5',max_tokens:200,messages:[{role:'user',content}]})});
+    if(!r.ok)throw {msg:'api',status:r.status};const j=await r.json();txt=(j.content||[]).map(c=>c.text||'').join('');
+  }else{
+    const parts=[{text:prompt4(desc)}];if(photo)parts.push({inline_data:{mime_type:'image/jpeg',data:photo}});
+    const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts}],generationConfig:{responseMimeType:'application/json'}})});
+    if(!r.ok)throw {msg:'api',status:r.status};const j=await r.json();txt=(((j.candidates||[])[0]||{}).content||{parts:[]}).parts.map(p=>p.text||'').join('');
+  }
+  const m=txt.match(/\{[\s\S]*\}/);if(!m)throw {msg:'parse'};const o=JSON.parse(m[0]);
+  const k=Math.round(num(o.kcal,NaN));if(!(k>0))throw {msg:'parse'};
+  return {name:String(o.name||desc||'Meal').slice(0,80),k,p:Math.round(num(o.protein_g))}}
+$('fAdd').onclick=async()=>{const fv=id=>{const v=$(id).value.trim();return v===''?NaN:num(v,NaN)};const desc=$('fN').value.trim(),kIn=fv('fK'),pIn=fv('fP'),b=$('fAdd');
+  if(!desc&&!photo){toast('Describe it or add a photo');return}
+  const done=()=>{$('fN').value='';$('fK').value='';$('fP').value='';photo=null;$('fPrev').style.display='none'};
+  if(kIn>0&&Number.isFinite(pIn)){addFood(desc||'Meal',kIn,pIn,false,b);toast('Added');done();return}
+  b.disabled=true;b.textContent='Estimating…';
+  try{const r=await estimate(desc);const k=kIn>0?kIn:r.k,p=Number.isFinite(pIn)?pIn:r.p;addFood(desc||r.name,k,p,!(kIn>0&&Number.isFinite(pIn)),b);toast(`≈ ${k} kcal · ${p} g protein`);done()}
+  catch(e){
+    if(e&&e.msg==='nokey'){$('aiCard').open=true;$('aiCard').scrollIntoView({behavior:'smooth'});toast(kIn>0?'Fill in protein too, or add a key':'Add a key to get estimates')}
+    else if(e&&e.status===429)toast('Too many estimates. Wait a minute.');
+    else if(e&&(e.status===400||e.status===401||e.status===403))toast('Your key doesn\'t work. Check it in settings.');
+    else toast(navigator.onLine?'Estimate failed. Try again or type the kcal.':'No internet. Type the kcal yourself.');
+    if(kIn>0){addFood(desc||'Meal',kIn,Number.isFinite(pIn)?pIn:0,false,b);done()}
+  }finally{b.disabled=false;b.textContent='Add to today'}};
+function editNum(i,f,label){const x=day(TODAY),it=x.food[i];if(!it)return;const v=prompt(`${label} for ${it.n}`,it[f]);if(v==null)return;const n=Math.round(num(v,NaN));if(!(n>=0))return;it[f]=n;it.e=false;save();renderFood();header()}
+$('flog').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(d){day(TODAY).food.splice(Number(d.dataset.del),1);save();renderFood();header();return}
+  const k=e.target.closest('[data-ek]');if(k){editNum(Number(k.dataset.ek),'k','kcal');return}
+  const p=e.target.closest('[data-ep]');if(p)editNum(Number(p.dataset.ep),'p','Protein (g)')});
 
 /* notes */
 function renderNotes(){const all=[];Object.keys(S.days).forEach(d=>day(d).notes.forEach((n,i)=>all.push({d,i,...n})));all.sort((a,b)=>(b.d+b.t).localeCompare(a.d+a.t));
