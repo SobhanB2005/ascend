@@ -358,6 +358,7 @@ button:focus-visible{outline:2.5px solid var(--brand);outline-offset:2px}
 {
 /* ---- Claude edits these when the plan changes ---- */
 const KCAL=3150,PROT=140;
+const DAY_START=4; /* the day rolls over at 04:00, not midnight */
 /* Only used the first time (or after a restore without habits). After that, habits live on the phone and are edited in the app. */
 const DEFAULT_HABITS=[
   {id:'wake',name:'Woke up at 08:30',sub:'every day, weekends too',icon:'sun',freq:0},
@@ -399,7 +400,8 @@ const wkI=s=>(toD(s).getDay()+6)%7; /* Mon=0 … Sun=6 */
 const mon=s=>addD(s,-wkI(s));
 const num=(v,d=0)=>{const n=Number(v);return Number.isFinite(n)?n:d};
 const LET='mtwtfss';
-let TODAY=ds(new Date());
+const logicalToday=()=>ds(new Date(Date.now()-DAY_START*3600e3));
+let TODAY=logicalToday();
 let S={days:{},tips:{},habits:[]},cur='today',editing=false,HW=4;
 
 function load(){let v=null;try{v=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
@@ -657,7 +659,9 @@ $('notes').addEventListener('click',e=>{const b=e.target.closest('[data-nd]');if
 /* ---------- tabs + boot ---------- */
 function render(){header();({today:renderToday,food:renderFood,history:renderHistory,notes:renderNotes})[cur]()}
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;cur=b.dataset.v;if(cur!=='today')editing=false;document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t===b));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+cur));render();window.scrollTo({top:0})});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){const t=ds(new Date());if(t!==TODAY){TODAY=t;render()}}});
+function rollover(){const t=logicalToday();if(t!==TODAY){TODAY=t;render()}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')rollover()});
+setInterval(rollover,60000);
 load();if(!localStorage.getItem(KEY))save();else{try{const v=JSON.parse(localStorage.getItem(KEY));if(!Array.isArray(v.habits))save()}catch(e){}}
 render();
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
