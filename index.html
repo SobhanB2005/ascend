@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Ascend</title>
-<meta name="theme-color" content="#e4cdc5">
+<meta name="theme-color" content="#e9dcc6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -15,7 +15,7 @@
 <style>
 @font-face{font-family:"Fraunces";src:url(fonts/fraunces.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
 @font-face{font-family:"Fraunces";src:url(fonts/fraunces-italic.woff2) format("woff2");font-weight:100 900;font-style:italic;font-display:swap}
-:root{color-scheme:light;--bg:#e4cdc5;--card:#dcc1b8;--field:#ebd8d1;--on:#f3e2dc;--ink:#45121a;--brand:#561a20;--sub:#7b5157;--line:#c8a49a;--faint:#cfb0a7;--soft:#d2b2a8;--bad:#a8321f;--serif:"Fraunces",Georgia,"Times New Roman",serif}
+:root{color-scheme:light;--bg:#e9dcc6;--card:#e1d1b6;--field:#f0e6d3;--on:#f5ebd9;--ink:#45121a;--brand:#561a20;--sub:#7a5a4f;--line:#c9b391;--faint:#d5c3a5;--soft:#d9c7a8;--bad:#a8321f;--serif:"Fraunces",Georgia,"Times New Roman",serif}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 [hidden]{display:none!important}
 html,body{margin:0;min-height:100%}
@@ -125,7 +125,7 @@ details[open].card summary::after{transform:rotate(90deg)}
 input[type=number],input[type=text],textarea{width:100%;font:inherit;font-size:17px;padding:13px 16px;border-radius:18px;border:1.5px solid var(--line);background:var(--field);color:var(--ink);outline:none}
 input:focus,textarea:focus{border-color:var(--brand)}
 textarea{resize:none;min-height:56px}
-::placeholder{color:#a07f80;font-style:italic}
+::placeholder{color:#a58c74;font-style:italic}
 button:focus-visible{outline:2.5px solid var(--brand);outline-offset:2px}
 .btn{min-height:48px;padding:10px 22px;border-radius:99px;border:1.5px solid var(--brand);background:var(--brand);color:var(--on);font-size:18px;font-weight:600;cursor:pointer;white-space:nowrap}
 .btn.gh{background:transparent;color:var(--brand)}
@@ -222,7 +222,7 @@ button:focus-visible{outline:2.5px solid var(--brand);outline-offset:2px}
 /* misc */
 .toast{position:fixed;left:50%;bottom:calc(98px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);background:var(--brand);color:var(--on);font-size:15px;padding:10px 18px;border-radius:99px;opacity:0;transition:.25s;pointer-events:none;z-index:80;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
 .toast.on{opacity:1;transform:translateX(-50%)}
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:9;background:rgba(228,205,197,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1.5px solid var(--line);padding:6px 10px calc(6px + env(safe-area-inset-bottom,0px))}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:9;background:rgba(233,220,198,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1.5px solid var(--line);padding:6px 10px calc(6px + env(safe-area-inset-bottom,0px))}
 .tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
 .tab{min-height:58px;border:0;background:transparent;color:var(--sub);font-size:15px;border-radius:18px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .tab svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
