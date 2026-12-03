@@ -1,0 +1,11 @@
+{
+  "updated": "2026-12-03",
+  "tips": [
+    {"id": "t1", "area": "Food", "text": "Breakfast is the meal you skip most. Make it the easiest one: PB banana oats or kwark bowl, under 5 minutes."},
+    {"id": "t2", "area": "Training", "text": "Back needs 12+ hard sets a week. Log your home pull-ups in Hevy so they count."},
+    {"id": "t3", "area": "Training", "text": "Isolation work (curls, raises, pushdowns): stay in 10–12 reps, not 6–8."},
+    {"id": "t4", "area": "Sleep", "text": "Same wake-up time every day, also weekends. 08:30 is the anchor."},
+    {"id": "t5", "area": "Grooming", "text": "Shave chin and neck clean with your own shaver. Don't share it."},
+    {"id": "t6", "area": "Hair", "text": "After shampoo, always conditioner for 2–3 min before your leave-in."}
+  ]
+}
