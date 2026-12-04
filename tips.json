@@ -1,11 +1,11 @@
 {
-  "updated": "2026-12-03",
+  "updated": "2026-12-04",
   "tips": [
+    {"id": "d20261204-1", "area": "Training", "text": "Back A on 1 Dec gave ~6 back sets and Back B isn't logged yet. Do Back B next session to clear 12+ back sets this week."},
     {"id": "t1", "area": "Food", "text": "Breakfast is the meal you skip most. Make it the easiest one: PB banana oats or kwark bowl, under 5 minutes."},
-    {"id": "t2", "area": "Training", "text": "Back needs 12+ hard sets a week. Log your home pull-ups in Hevy so they count."},
-    {"id": "t3", "area": "Training", "text": "Isolation work (curls, raises, pushdowns): stay in 10–12 reps, not 6–8."},
-    {"id": "t4", "area": "Sleep", "text": "Same wake-up time every day, also weekends. 08:30 is the anchor."},
-    {"id": "t5", "area": "Grooming", "text": "Shave chin and neck clean with your own shaver. Don't share it."},
-    {"id": "t6", "area": "Hair", "text": "After shampoo, always conditioner for 2–3 min before your leave-in."}
+    {"id": "d20261204-2", "area": "Sleep", "text": "Thursday's session ended at 23:14. On late gym days, eat right after and keep phone away at 00:00 so 08:30 holds."},
+    {"id": "d20261204-3", "area": "Training", "text": "No legs logged since 26 Nov. Get a leg session in before the week ends, hard sets only after warm-ups."},
+    {"id": "d20261204-4", "area": "Training", "text": "Laterals (6.25 kg) and pushdowns (25 kg) are stuck at 6–9 reps since 25 Nov. Drop one step and hit 10–12 clean."},
+    {"id": "d20261204-5", "area": "Training", "text": "Only one pull-up day in Hevy (7 + 6 on 1 Dec). Log every home set too, that's your road to 12."}
   ]
 }
